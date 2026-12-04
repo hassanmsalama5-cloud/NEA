@@ -157,7 +157,7 @@ input[type="checkbox"]{
     background-color:#3b82f6;
     color:white;
 }
-edit.button:hover{
+edit-button:hover{
     background-color:#2563eb;
 }
 .delete-button{
@@ -360,7 +360,7 @@ edit.button:hover{
     max-width:700px;
     width:100%;
     background-color:#1c2733;
-    padding:390px;
+    padding:30px;
     border:1px solid #354454;
     border-radius:12px;
     box-shadow: 0 8px 24px rgba(0,0,0,0.3);
@@ -386,7 +386,7 @@ edit.button:hover{
     margin-bottom:15px;
 }
 .edit-booking-form .screening-seats{
-    background-color:#1c2733;
+    background-color:#101820;
     border: 1px solid #354454;
     border-radius:8px;
     padding:20px;
@@ -422,7 +422,7 @@ edit.button:hover{
     margin:12px 0;
 }
 #ticket-count,
-total-price{
+#total-price{
     color:#60a5fa;
     font-weight:bold;
 }
