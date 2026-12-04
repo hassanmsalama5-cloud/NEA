@@ -27,7 +27,7 @@
         </div>
         {%else%}
         <p> No booking have been made yet.</p>
-        <a href="{{url_for('admin_dashboard')}}">Back to Admin Dashboard</a>
+         <a class ="dashboard-link" href="{{url_for('admin_dashboard')}}">Back to Admin Dashboard</a>
         {% endfor %}
     </body>
 </html>

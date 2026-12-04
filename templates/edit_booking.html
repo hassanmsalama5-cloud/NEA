@@ -6,9 +6,9 @@
     <link rel ="stylesheet"
         href = "{{url_for('static',filename='style.css')}}">
 </head>
-<body>
+<body class = "edit-booking-page">
     <h1>edit Booking # {{booking['bookingID']}}</h1>
-    <form method = "POST">
+    <form method = "POST" class = "edit-booking-form">
         <h2>Select Screening </h2>
         <select name ="screening_id" id = "screening" required>
             {% for screening in screenings %}
@@ -68,8 +68,10 @@
         Total price:
         £<span id = "total-price">0.00</span>
     </p>
+    <div class ="form-actions">
     <button type ="submit">Save Changes</button>
-    <a href ="{{url_for('manage_bookings')}}">Cancel</a>
+    <a href ="{{url_for('manage_bookings')}}" class ="cancel-button">Cancel</a>
+    </div>
     </form>
 <script>
     const screeningSelect = document.getElementById("screening");
