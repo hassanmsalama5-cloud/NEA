@@ -157,7 +157,7 @@ input[type="checkbox"]{
     background-color:#3b82f6;
     color:white;
 }
-edit-button:hover{
+.edit-button:hover{
     background-color:#2563eb;
 }
 .delete-button{
@@ -459,4 +459,54 @@ edit-button:hover{
 }
 .booking-actions .cancel-button:hover{
     background-color:#475569;
+}
+.booking-card{
+    background-color:#1c2733;
+    width:100%;
+    max-width:700px;
+    padding:25px;
+    margin:15px 0;
+    border: 1px solid #354454;
+    border-radius:12px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.3);
+}
+.booking-card h3{
+    color:#60a5fa;
+    margin-top:0;
+    margin-bottom:15px;
+}
+.booking-card p{
+    color:#d1d5db;
+    margin: 8px 0;
+    line-height:1.6;
+}
+.booking-card .edit-booking-button{
+    display:inline-block;
+    background-color:#3b82f6;
+    color:white;
+    padding:10px 18px;
+    border-radius:6px;
+    text-decoration:none;
+    font-weight:bold;
+}
+.booking-card .edit-booking-button:hover{
+    background-color:#2563eb;
+}
+.booking-card form{
+    width:auto;
+    max-width:none;
+    padding:0;
+    margin:15px;
+    border:none;
+    box-shadow:none;
+    background-color:transparent;
+}
+.booking-card button{
+    width:auto;
+    padding:10px 18px;
+    background-color:#dc2626;
+    color:white;
+}
+.booking-card button:hover{
+    background-color:#b91c1c;
 }
