@@ -1,144 +1,174 @@
 from datetime import date
 import sqlite3
 conn = sqlite3.connect("cinema.db")
+import os
+print("Database location:", os.path.abspath("cinema.db"))
 cursor = conn.cursor()
 available_tickets= 100
 ticket_price = 10.99
 tickets_remaining = 0 
 tickets_Sold = 0 
+# defines the sign_up function
 def sign_up():
+    # Repeats the registration process until the user successfully creates an account
     while True:
-
+        # request the customer's username and password
         username = input("Enter a username: ")
         password = input("Enter a password: ")
         confirm_password = input("Confirm your password: ")
-
+        # checks if the username and password fields are incomplete and prompts the user to fill them in if they are
         if username == "" or password == "":
             print("Please complete all fields.\n")
             continue
 
-        
+        # checks if the confirm password  and password field matches
         if password != confirm_password:
             print("Passwords do not match.\n")
             continue
 
-      
+        # Uses an SQL query to check if the username already exists in the customers table.
+        # for an existing account with the entered username.
         cursor.execute(
             "SELECT * FROM Customers WHERE username = ?",
             (username,)
         )
-
-        if cursor.fetchone():
+        result = cursor.fetchone()
+        # checks whether the matching username record exists in the database.
+        #  if the username already exists, the registration is rejected and the user must try again.
+        if result:
             print("Username already exists.\n")
             continue
 
-        
+        # executes an insert statement to add the new user's details to the customers to the relevant fields.
+        # username and passoword into the corresponding fields in the customer's table.
         cursor.execute(
             "INSERT INTO Customers (username, password) VALUES (?, ?)",
             (username, password)
         )
+        
+        # commits the transcation to the database to save the new user's credentails.
         conn.commit()
-
+        # displays a confirmation message to the user indicating that the account has been created.
         print("Account created successfully!")
+        # exist the registration loop and proceeed to the next step in the program
         break
-# sign_up()
+sign_up()
+# defining the log in function
 def log_in():
+    # repeat the login process until the user successfully logins with valid details 
     while True:
+        # request username and passoword input from the user so that they can be checked against the database.
         username = input("Enter your username: ")
         password = input("Enter your password: ")
-
+        # executs an select SQL query to search the customer table for a record that matches the users input above.
         cursor.execute(
             "SELECT * FROM Customers WHERE username = ? AND password = ?",
             (username, password)
         )
-
+        # checks whether the sql query returned a matching customer record
         if cursor.fetchone():
             print("Login successful!")
             return username
+        # if no matching customer record is found,the user will be informed to reenter their details again 
         else:
             print("Invalid username or password. Please try again.\n")
-
+# calls the log_in function and stores the username returned aftr a successfull login in the logged_in_user variable.
 logged_in_user = log_in()
+# defining the movie selection with a parameter of the variable username 
 def choose_movie(username):
     while True:
         try:
+            # requests the customer's preferred genre of movie and converts in the input to lowercase.
             genre = input("Enter genre (comedy, action, horror, sci-fi, thriller): ").lower()
-
+            # checks whether the input of the entered genre matches one of the  available movie genres.
             if genre in ["comedy", "action", "horror", "sci-fi", "thriller"]:
                     break
-            else:
+            # if the entered genre does not match any of the available five genres, the  user will be asked to reenter the genre again
+            else:   
                     print("Invalid genre. Try again.")
+        # handles a ValueError if  the customer enters an invalid data type  and displays an error message asking them to try again.
         except ValueError:
-            print("Please enter a valid genre . Please try again.")
-
+            print("Invalid input. Please enter a valid genre.")
+    # executes an SQL query to retrieve he movie details from the movies table by using the selected genre 
     cursor.execute("""
         SELECT Title, Genre, AgeRating, Duration, Description, FilmID
         FROM Films
         WHERE Genre = ?
     """, (genre.title(),))
-     
+    # retrieves all the movie records returned by the SQL query  and stores them in the movies variable.
     movies = cursor.fetchall()
-    
+    # loops through the retrieved movie records and assigns each move an index number
     for i, movie in enumerate(movies):
         print()
+        # displays each movie's index number,title,genre, age rating,duration and description
         print("Movie number:", i)
         print("Title:", movie[0])
         print("Genre:", movie[1])
         print("Rating:", movie[2])
         print("Duration:", movie[3], "minutes")
         print("Description:", movie[4])
-
+    
+    # repeats the movie selection process until the customer enters a valid movie number
     while True:
         try:
             movie_selection = int(input("Select movie number: "))
-
+            # checks whether the selected movie number is within the  range of available movie indexes 
             if 0 <= movie_selection < len(movies):
                 break
-
+            # displays an error message if the customer enters invalid movie outside the available range.
             print("Invalid selection.")
-
+        # handles non-numeric input asks the user to enter a valid movie number
         except ValueError:
             print("Please enter a valid movie number.")
-
+    # retrieves the selected movie's title and FilmID using the customer's chosen movie index
     selected_movie = movies[movie_selection][0]
     film_id = movies[movie_selection][5]
-
+    #  displays a confirmation message using teh customer's username and  selected movie title.
     print(f"Thank you {username} for selecting {selected_movie}.")
+    # returns the selected movie's  FilmID and title to the main program
     return film_id,selected_movie
+# calls the choose_movie() and passes  the logged-in customer's  username into the function.
 movie_id, selected_movie = choose_movie(logged_in_user)
 print(movie_id)
+# defines a function that allows the customer to select a screening for their chosen movie 
 def choose_screening(movie_id):
-
+    # Executes an SQL query to retrieve screening details with the selected movie's FilmID.
     cursor.execute("""
         SELECT ScreeningID, ScreeningDate, ScreeningTime, ScreenNumber
         FROM Screenings
         WHERE FilmID = ?
     """, (movie_id,))
-
+    # retrieves all screening records returned by the SQL query and stores them in the screening variable
     screenings = cursor.fetchall()
-
+    #  checks whether any screenings  are available for the selected movie.
     if len(screenings) == 0:
         print("No screenings available.")
+    # returns None to indicated that no screenings are available for the selected movie.
         return None
-
+    # loops through the available screenings and assigns each screening an index number
     for i, screening in enumerate(screenings):
+        # prints each screening's index number,date,time and screen number
         print(f"\n{i}")
+
         print("Date:", screening[1])
         print("Time:", screening[2])
         print("Screen:", screening[3])
-
+    # repeats the screening selection process until the customer enters a valid screening number
     while True:
         try:
+            # request the customer to enter the index number
             choice = int(input("Select a screening: "))
-
+            # check whether the selected screening number is within the range of available screening indexes
             if 0 <= choice < len(screenings):
+                # returns the actual ScreeningID of the selected screening to main program.
                 return int(screenings[choice][0])
-            
+                # Displays an error message if the customer selects an unavailable screening number.
             else:
                 print("Invalid selection.")
-
+        # handles non-numeric input and asks the customer to enter a valid screening number
         except ValueError:
             print("Please enter a number.")
+            
 screen_id = choose_screening(movie_id)
 
 if screen_id is None:
