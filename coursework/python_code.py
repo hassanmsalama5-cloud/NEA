@@ -215,6 +215,7 @@ def choose_seats(screen_id):
     total_price = ticket_price * number_of_tickets
     tickets_remaining = available_tickets - number_of_tickets
     tickets_Sold = tickets_Sold + number_of_tickets
+    print(tickets_Sold)
     print(f"\nPrice per ticket: £{ticket_price:.2f}")
     print(f"Total price: £{total_price:.2f}")
     # creating an empty list to store the seats selected by the customer
