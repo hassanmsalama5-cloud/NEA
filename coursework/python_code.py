@@ -52,7 +52,7 @@ def sign_up():
         print("Account created successfully!")
         # exist the registration loop and proceeed to the next step in the program
         break
-sign_up()
+# sign_up()
 # defining the log in function
 def log_in():
     # repeat the login process until the user successfully logins with valid details 
@@ -175,7 +175,8 @@ if screen_id is None:
     conn.close()
     raise SystemExit
 def choose_seats(screen_id):
-
+    # Retrieve all available seats for the selected screening.
+    # ordering them by seat number.
     cursor.execute("""
         SELECT seatnumber
         FROM Seats
@@ -183,15 +184,20 @@ def choose_seats(screen_id):
         AND isavailable = TRUE
         ORDER BY seatnumber ASC
     """, (screen_id,))
-
+    # retreve all av available  seats and store them in a variable 
     available_seats = cursor.fetchall()
-
+    # Check whether any seats are available for the selected screening.
+    #  If no seats are available,display a message and exit the function 
     if not available_seats:
         print("There are no seats available for this screening.")
         return None
-
+    # display all available seats so the customer can select
+    # which seats they want to book
     print("\nAvailable seats:")
     print(available_seats)
+    # Repeat until the correct number of tickets has been inputted
+    # Ask the customer how many tickets they want and validate each selection 
+    # The number of tickets should not exceed available seats and is positive and numeric.
     while True:
         try:
             number_of_tickets = int(input("How many tickets would you like? "))
@@ -203,24 +209,28 @@ def choose_seats(screen_id):
 
         except ValueError:
             print("Please enter a valid number.")
-
+    # calcualte the total booking price using the ticket price
+    # and the number of tickets required
+    # display the price per ticket and and total price.
     total_price = ticket_price * number_of_tickets
     tickets_remaining = available_tickets - number_of_tickets
     tickets_Sold = tickets_Sold + number_of_tickets
     print(f"\nPrice per ticket: £{ticket_price:.2f}")
     print(f"Total price: £{total_price:.2f}")
-
+    # creating an empty list to store the seats selected by the customer
     selected_seats = []
-
+    # repeat the selection process for the number of tickets requested 
     for i in range(number_of_tickets):
-
         while True:
+            # ask the customer to select a seat and convert the input to uppercase.
+            # Check whether the seat selected is unavailable to prevent double booking
             seat_choice = input(f"Choose seat {i+1}: ").upper()
 
             if seat_choice in [seat[1] for seat in selected_seats]:
                 print("You have already selected that seat.")
                 continue
-
+            # check the database to verify that the selected seats exists
+            # for the selected screening is available
             cursor.execute("""
                 SELECT seatID, isavailable
                 FROM Seats
@@ -228,9 +238,11 @@ def choose_seats(screen_id):
                 AND seatnumber = ?
                 AND isavailable = TRUE
             """, (screen_id, seat_choice))
-
+            # retrieve the seat ID  the availiability and store in a variable
             seat = cursor.fetchone()
-
+            # Check whether the selected seat was found in the databse 
+            # if it was not found,ask the customer to choose again.
+            # Store the seat ID and seat number once a valid seat is selected.
             if seat is None:
                 print("Seat does not exist.")
                 continue
@@ -241,10 +253,14 @@ def choose_seats(screen_id):
 
             selected_seats.append((seat[0], seat_choice))
             break
-
+    # asking the customer to confirm to confirm their selected seats.
+    # Convert the response to uppercase and advance with the booking only if the customer enters Y
     confirm = input("Confirm booking? (Y/N): ").upper()
 
     if confirm == "Y":
+        # Recheck the availaibility of every selected seat in the database 
+        # before confirming the booking
+        # This helps detect seats that have become unavailable.
         for seat in selected_seats:
                 cursor.execute("""
                 SELECT isavailable
@@ -252,7 +268,8 @@ def choose_seats(screen_id):
                 WHERE seatID = ?
                 """, (seat[0],))
                 result = cursor.fetchone()
-        
+                # check whether the selected seat still exists and remains available
+                # If it has become unavailable,inform the customer and cancel the current booking attempt
                 if result is None:
                     print("Seat not found.")
                     return None
@@ -261,6 +278,8 @@ def choose_seats(screen_id):
                     print(f"Seat {seat[1]} has just been booked by another customer.")
                     print("Please choose your seats again.")
                     return None 
+        # Update the database to mark all selected seats as unavaialble
+        # Commit the changes to save the updated seat availability
         for seat in selected_seats:
 
             cursor.execute("""
@@ -270,8 +289,10 @@ def choose_seats(screen_id):
             """, (seat[0],))
 
         conn.commit()
-        
+        # return the selected seats,number of tickets and total price  
+        # so they can be used by the booking process
         return selected_seats, number_of_tickets, total_price
+    # If the customer doesn't confirm the booking, display a cancellation message.
     else: 
         print("Booking cancelled.")
 
