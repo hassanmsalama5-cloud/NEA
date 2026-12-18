@@ -8,6 +8,7 @@ available_tickets= 100
 ticket_price = 10.99
 tickets_remaining = 0 
 tickets_Sold = 0 
+
 # defines the sign_up function
 def sign_up():
     # Repeats the registration process until the user successfully creates an account
@@ -175,6 +176,11 @@ if screen_id is None:
     conn.close()
     raise SystemExit
 def choose_seats(screen_id):
+    global tickets_Sold 
+
+
+
+
     # Retrieve all available seats for the selected screening.
     # ordering them by seat number.
     cursor.execute("""
@@ -184,7 +190,7 @@ def choose_seats(screen_id):
         AND isavailable = TRUE
         ORDER BY seatnumber ASC
     """, (screen_id,))
-    # retreve all av available  seats and store them in a variable 
+    # retreve all available  seats and store them in a variable 
     available_seats = cursor.fetchall()
     # Check whether any seats are available for the selected screening.
     #  If no seats are available,display a message and exit the function 
@@ -299,6 +305,9 @@ def choose_seats(screen_id):
 
 
 Seats_choosen = choose_seats(screen_id)
+if Seats_choosen is None:
+    conn.close()
+    raise SystemExit
 booking_details = {
             "customer": logged_in_user,
             "movie": selected_movie,
@@ -317,9 +326,7 @@ print("Number of tickets:", booking_details["number_of_tickets"])
 print("Seats:", ", ".join(booking_details["seats"]))
 print(f"Total price: £{booking_details['total_price']:.2f}")
 
-if Seats_choosen is None:
-    conn.close()
-    raise SystemExit
+
 
 def make_booking(customerID, screen_ID, number_of_tickets, total_price):
 
