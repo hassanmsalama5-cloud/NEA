@@ -89,14 +89,16 @@ def signup():
       return render_template('signup.html', error=error, success=success)
 @app.route("/genre")
 def genre():
-    if "customer_id" not in session:
+    customer_id = session.get("customer_id")
+    if customer_id is None:
         # redirect the unlogged in users to the login page 
-            return redirect(url_for("signin"))
+        return redirect(url_for("signin"))
     return render_template("genre.html")
 
 @app.route("/films/<genre>")
 def films(genre):
-    if "customer_id" not in session:
+    customer_id = session.get("customer_id")
+    if customer_id is None:
         # redirect the unlogged in users to the login page 
         return redirect(url_for("signin"))
     error = None
@@ -113,7 +115,8 @@ def films(genre):
     return render_template("films.html", genre=genre,films=films,error=error)
 @app.route('/select_screening/<film_id>/<film_name>')
 def select_screening(film_id,film_name):
-    if "customer_id" not in session:
+    customer_id = session.get("customer_id")
+    if customer_id is None:
         # redirect the unlogged in users to the login page 
         return redirect(url_for("signin"))
     error = None 
@@ -133,7 +136,8 @@ def select_screening(film_id,film_name):
 
 @app.route('/select_seats/<screening_id>/<film_name>', methods=['GET', 'POST'])
 def select_seats(screening_id, film_name):
-    if "customer_id" not in session:
+    customer_id = session.get("customer_id")
+    if customer_id is None:
         # redirect the unlogged in users to the login page 
         return redirect(url_for("signin"))
     error = None
@@ -248,11 +252,13 @@ def confirm_booking():
         con.close()
 
 @app.route("/confirmation/<int:booking_id>")
-
 def confirmation(booking_id):
+    customer_id = session.get("customer_id")
+    if customer_id is None:
+        # redirect the unlogged in users to the login page 
+            return redirect(url_for("signin"))
     con = sqlite3.connect(DATABASE)
     con.row_factory= sqlite3.Row
-
     try:
         cur = con.cursor()
         # retrieve the booking details belongining to the logged-in customer
