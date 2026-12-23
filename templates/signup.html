@@ -8,21 +8,29 @@
 <body>
     <h1>Welcome to CineBook</h1>
     <p>Create an account to CineBook to select your movies:</p>
+    <!-- create the registration form and submit information using POST -->
     <form method ="POST">
         <label for="username">Username:</label><br>
+        <!-- Username input field -->
         <input name ="username" type = "text" required><br>
+        <!-- Password input field -->
         <label for="password">Password:</label><br>
         <input name ="password" type = "password" required><br>
+        <!-- Password confirmation input field -->
         <label for="confirm_password">Confirm Password:</label><br>
         <input name ="confirm_password" type = "password" required><br>
+        <!-- Submit the registration details -->
         <button type="submit">signup</button>
+        <!--Allow existing customers to navigate to the sign-in page -->
         <p> already have an account? <a href="/signin">Login</a></p> 
     </form>
+    <!-- Display an error message if one is passed from Flask -->
     {% if error %}
         <p>{{ error }}</p>
     {% endif %}
+    <!-- Display a success message if one is passed from Flask -->
     {% if success %}
-    <p>{{ success }}</p>
-{% endif %}
+        <p>{{ success }}</p>
+    {% endif %}
 </body>
 </html>

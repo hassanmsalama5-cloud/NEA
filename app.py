@@ -9,55 +9,83 @@ DATABASE = "cinema.db"
 @app.route("/")
 def home():
     return redirect(url_for("signin"))
+# Define the sign-in route and allow GET and POST requests
 @app.route("/signin", methods=["GET", "POST"])
 def signin():
+# Intialisation of variable for error and success messages   
    error = None
    success = None
+#  Check whether the customer has submitted the login form
    if request.method == "POST":
+    # Retrieve the username and password and remove surrounding whitespace
       username = request.form.get("username","").strip()
       password = request.form.get("password","").strip()
+    # checks whether the username or password fields are empty
       if not username or not password:
           error = "Please complete all fields."
       else:
+        #  Connect to the SQLite database 
          con = sqlite3.connect(DATABASE)
          cur = con.cursor()
+        # SQL query to find matching login details
          cur.execute("SELECT * FROM Customers WHERE username=? AND password=?", (username, password))
+        #  Retrieve the matching customer record and assign to a variable
          customer = cur.fetchone()
+        #  close the database connection.
          con.close()
+        # checks whether there is a matching record in the databsse 
          if customer:
+            # assigns a success message
             success = "Account logged in successfully."
+            #  Stores the customer's ID in the flask session
             session["customer_id"] = customer[0]
+            # redirects the customer to the genre selection page.
             return redirect(url_for("genre"))
          else:
+            # Display an error if the credentials entered isn't in the database
              error = "Invalid username or password."
    return render_template("signin.html",error=error, success=success)
-
+# Define the registration route and allow GET and POST requests
 @app.route("/signup", methods=["GET", "POST"])
-
 def signup():
+    # intialise variables for error and success message.
       error = None
       success = None
+    #checks whether the customer has submitted the registration fomr 
       if request.method == "POST":
+        # Retrieve teh customer details and remove surrounding whitespace
          username = request.form.get("username","").strip()
          password = request.form.get("password","").strip()
          confirm_password = request.form.get("confirm_password","").strip()
+        #  check that all registration fields have been completed.
          if not username or not password or not confirm_password:
             error = "Please complete all fields."
+        # check whether the password and confirmation match 
          elif password != confirm_password:
                error = "Passwords do not match."
          else:
+            # connect to the SQLite database 
             con = sqlite3.connect(DATABASE)
             cur = con.cursor()
+            # Search for an existing customer with the submitted username
             cur.execute("SELECT * FROM Customers WHERE username = ?",(username,))
+            # Retrieve then matching custome,if one exists
             existing_customer = cur.fetchone()
+            # check whether the username is already registered
             if existing_customer:
                 error = "Username already exists."
             else:
+                # Insert the new customer details into the Customers 
                 cur.execute("INSERT INTO Customers (username, password) VALUES (?, ?)", (username, password))
+                # save the changes made to the database
                 con.commit()
+                # Set a success message after account creation
                 success = "Account created successfully."
+                # Close the database conenction
                 con.close()
+                # Redirect the customer to the sign-in page
                 return redirect(url_for("signin"))
+            # Render the registration page and pass any error or success messages
       return render_template('signup.html', error=error, success=success)
 @app.route("/genre")
 def genre():
@@ -130,10 +158,13 @@ def select_seats(screening_id, film_name):
 
 @app.route("/confirm_booking", methods=['POST'])
 def confirm_booking():
+    # retrieves the customer login details from the flask session 
     customer_id = session.get("customer_id")
     screening_id = request.form.get("screening_id", type=int)
-    seat_ids = request.form.getlist("seat_ids")
+    seat_ids = request.form.getlist("seat_ids") 
+    # checks whether a customer is logged in 
     if customer_id is None:
+    # redirect the unlogged in users to the login page 
         return redirect(url_for("signin"))
     if not screening_id or not seat_ids:
         abort(400,"select a screening and at least one seat")
@@ -205,12 +236,14 @@ def confirm_booking():
         con.close()
 
 @app.route("/confirmation/<int:booking_id>")
+
 def confirmation(booking_id):
     con = sqlite3.connect(DATABASE)
     con.row_factory= sqlite3.Row
 
     try:
         cur = con.cursor()
+        # retrieve the booking details belongining to the logged-in customer
         cur.execute("""
             SELECT B.bookingID,B.bookingDate,
                    B.numberOfTickets,B.totalPrice,
@@ -224,9 +257,9 @@ def confirmation(booking_id):
             WHERE B.bookingID=?
             AND B.customerID =?
     """,(booking_id,session.get("customer_id")))
-        
+        # retrieve the matching bookinhg record 
         booking = cur.fetchone()
-
+        # reject access if the booking does not belong to the customer
         if booking is None:
             abort(404)
 

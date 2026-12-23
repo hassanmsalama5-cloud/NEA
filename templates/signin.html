@@ -9,16 +9,22 @@
     <h1>Welcome to CineBook</h1>
     <p>Sign in to CineBook to select your movies:</p>
     <form method ="POST">
+        <!-- username input field -->
         <label for="username">Username:</label><br>
         <input id ="username" name ="username" type = "text" required><br>
+        <!-- password input field -->
         <label for="password">Password:</label><br>
         <input id ="password" name ="password" type = "password" required><br>
+        <!-- submit button to login  -->
         <button type="submit">Login</button>
+        <!-- Link to the Sign up page  -->
         <p>Don't have an account? <a href="/signup">sign up</a></p> 
     </form>
+    <!-- Displays an error message -->
     {% if error %}
         <p>{{ error }}</p>
     {% endif %}
+    <!-- Displays an error message and redirects the user to the next page -->
     {% if success %}
         <p>{{ success }}</p>
     {% endif %}

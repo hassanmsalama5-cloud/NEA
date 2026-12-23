@@ -329,9 +329,9 @@ print(f"Total price: £{booking_details['total_price']:.2f}")
 
 
 def make_booking(customerID, screen_ID, number_of_tickets, total_price):
-
+    # Get the current date for the booking 
     booking_date = date.today()
-
+    # Insert the customer's booking details into the Bookings table
     cursor.execute("""
         INSERT INTO bookings
         (customerID, screeningID, bookingDate,
@@ -344,21 +344,22 @@ def make_booking(customerID, screen_ID, number_of_tickets, total_price):
         number_of_tickets,
         total_price
     ))
-
+    # save the new booking record to the database
     conn.commit()
-
+    # Retrieve and return the ID of the newly created booking
     booking_id = cursor.lastrowid
     return booking_id
 bookingID = make_booking(logged_in_user, screen_id, Seats_choosen[1], Seats_choosen[2])
 def add_booking_seats(bookingID, selected_seats):
-
+    # loop through each seat selected by the customer 
     for seat in selected_seats:
-
+        # insert the booking ID and seat ID into the BookingSeats tab;le
         cursor.execute("""
             INSERT INTO BookingSeats
             (bookingID, seatID)
             VALUES (?, ?)
         """, (bookingID, seat[0]))
+        # Saves the changes to the datbase 
         conn.commit()
 add_booking_seats (bookingID, Seats_choosen[0])
     # for row in range(10):
